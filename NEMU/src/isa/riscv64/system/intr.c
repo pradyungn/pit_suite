@@ -15,7 +15,6 @@
 ***************************************************************************************/
 
 #include <cpu/difftest.h>
-#include <pit.h>
 #include "../local-include/trigger.h"
 #include "../local-include/csr.h"
 #include "../local-include/intr.h"
@@ -338,8 +337,7 @@ word_t raise_intr(word_t NO, vaddr_t epc) {
   update_mmu_state();
   clear_trapinfo();
 
-  // record redirect into PIT trace
-  redirect_pit(trap_pc);
+  // The caller knows whether the transfer has a PIT control record (e.g. ECALL).
   return trap_pc;
 }
 

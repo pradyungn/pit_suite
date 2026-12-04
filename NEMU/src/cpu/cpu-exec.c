@@ -852,6 +852,10 @@ void cpu_exec(uint64_t n) {
       IFDEF(CONFIG_TDATA1_ETRIGGER, trig_action_t action = check_triggers_etrigger(cpu.TM, g_ex_cause));
 
       cpu.pc = raise_intr(g_ex_cause, prev_s->pc);
+      // The faulting instruction never reached pit(); anchor the next record.
+      if (nemu_state.state == NEMU_RUNNING) {
+        IFDEF(CONFIG_ISA_riscv64, redirect_pit(cpu.pc));
+      }
       cpu.amo = false; // clean up
       cpu.pbmt = 0;
       cpu.isVldst = false;
@@ -883,6 +887,10 @@ void cpu_exec(uint64_t n) {
         IFDEF(CONFIG_TDATA1_ITRIGGER, trig_action_t itrigger_action = check_triggers_itrigger(cpu.TM, intr));
 
         cpu.pc = raise_intr(intr, cpu.pc);
+        // A trap between instructions has no control record to carry its new PC.
+        if (nemu_state.state == NEMU_RUNNING) {
+          IFDEF(CONFIG_ISA_riscv64, redirect_pit(cpu.pc));
+        }
 
         // Settle instruction counting for not end BB.
         #ifdef CONFIG_INSTR_CNT_BY_BB
